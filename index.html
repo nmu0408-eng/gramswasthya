@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GramSwasthya AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;800&family=Anek+Kannada:wght@400;600;800&family=Anek+Devanagari:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f7f5;--card:#fff;--ink:#10231f;--mut:#50665e;--line:#cbdcd5;--teal:#0f5c52;--on:#fff;--ok:#27734a;--warn:#a86f00;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1916;--card:#142420;--ink:#e6f1ed;--mut:#9cb4ab;--line:#2b433c;--teal:#55c4b0;--on:#06201b;--ok:#6fce91;--warn:#f0bb45;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1916;--card:#142420;--ink:#e6f1ed;--mut:#9cb4ab;--line:#2b433c;--teal:#55c4b0;--on:#06201b;--ok:#6fce91;--warn:#f0bb45;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Anek Latin","Anek Kannada","Anek Devanagari",system-ui,sans-serif}
+header,nav,main,footer{max-width:860px;margin:auto;padding:10px 16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:1.7rem;font-weight:800;color:var(--teal)}h2{margin:.3em 0;font-size:1.4rem}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:8px 12px}
+input[type=number]{width:9em}textarea{width:100%}
+button{cursor:pointer;font-weight:600}
+button.go,[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on)}
+:focus-visible{outline:3px solid var(--warn)}
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:3px solid var(--teal)}nav button{white-space:nowrap}
+section{display:none}section.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+label{display:block;margin:6px 0}
+.slip{background:var(--card);border-top:5px dashed var(--teal);padding:6px 18px 14px;margin:14px 0}
+.res{padding:12px 0;border-bottom:1px solid var(--line)}
+.s{float:right;color:var(--c)}
+.ruler{position:relative;height:9px;margin:9px 0}
+.ruler i{position:absolute;top:-4px;width:5px;height:17px;margin-left:-2px;background:var(--ink)}
+.urgent{color:var(--bad);font-weight:800}
+footer{color:var(--mut);font-size:.9rem}
+</style></head><body>
+<header><h1>GramSwasthya AI</h1><div><button data-l="0">English</button> <button data-l="1">ಕನ್ನಡ</button> <button data-l="2">हिन्दी</button></div></header>
+<nav><button data-tab="rep" data-t="t1" aria-pressed="true"></button><button data-tab="risk" data-t="t2"></button><button data-tab="com" data-t="t3"></button><button data-tab="dash" data-t="t4"></button></nav>
+<main>
+<section id="rep" class="on"><h2 data-t="rh"></h2><p data-t="rp"></p>
+<textarea id="txt" rows="6" aria-label="Lab report text" placeholder="HbA1c: 7.1"></textarea>
+<div class="row"><button id="sample" data-t="sample"></button><label><span data-t="sex"></span> <select id="sex"><option value="F" data-t="f"></option><option value="M" data-t="m"></option></select></label><button id="read" class="go" data-t="read"></button></div>
+<div id="confirm"></div><div id="out" aria-live="polite"></div></section>
+
+<section id="risk"><h2 data-t="kh"></h2>
+<div class="row"><label><span data-t="age"></span><br><select id="age"><option value="0">18–34</option><option value="20">35–49</option><option value="30">50+</option></select></label>
+<label><span data-t="sex"></span><br><select id="sex2"><option value="F" data-t="f"></option><option value="M" data-t="m"></option></select></label>
+<label><span data-t="waist"></span><br><input id="waist" type="number" min="40" max="200"></label></div>
+<div class="row"><label><span data-t="act"></span><br><select id="act"><option value="0" data-t="a0"></option><option value="20" data-t="a20"></option><option value="30" data-t="a30"></option></select></label>
+<label><span data-t="fam"></span><br><select id="fam"><option value="0" data-t="p0"></option><option value="10" data-t="p1"></option><option value="20" data-t="p2"></option></select></label></div>
+<button id="calc" class="go" data-t="calc"></button><div id="score" aria-live="polite"></div></section>
+
+<section id="com"><h2 data-t="ch"></h2><p data-t="cp"></p>
+<div class="row"><label><span data-t="ward"></span><br><select id="ward"></select></label>
+<label><span data-t="people"></span><br><input id="n" type="number" min="1" max="50" value="1"></label>
+<label><span data-t="water"></span><br><select id="water"><option value="b" data-t="bore"></option><option value="p" data-t="tap"></option><option value="k" data-t="tank"></option><option value="r" data-t="river"></option></select></label></div>
+<label><input type="checkbox" class="sym" value="d"> <span data-t="sd"></span></label>
+<label><input type="checkbox" class="sym" value="v"> <span data-t="sv"></span></label>
+<label><input type="checkbox" class="sym" value="f"> <span data-t="sf"></span></label>
+<label><input type="checkbox" class="sym" value="j"> <span data-t="sj"></span></label>
+<label class="urgent"><input type="checkbox" id="danger"> <span data-t="danger"></span></label>
+<label><input type="checkbox" id="consent"> <span data-t="consent"></span></label>
+<button id="send" class="go" data-t="send"></button><div id="msg" role="status"></div></section>
+
+<section id="dash"><h2 data-t="t4"></h2><p data-t="dp"></p><div class="slip" id="sig"></div>
+<p data-t="trend"></p><svg id="chart" viewBox="0 0 420 130" width="100%" role="img" aria-label="Daily reported illness"></svg>
+<button id="reset" data-t="reset"></button></section>
+</main>
+<footer><p class="urgent" data-t="disc"></p>
+<p>Problem Statement 13, BMS Institute of Technology &amp; Management, Bengaluru.<br>Poorvi, Vismaya S V, Darshan R, Nihal M U. Guide: Mr. Arnab Panda.</p></footer>
+<script>
+const T={
+t1:'My report|ನನ್ನ ವರದಿ|मेरी रिपोर्ट',t2:'Diabetes risk|ಮಧುಮೇಹ ಅಪಾಯ|मधुमेह जोखिम',t3:'Report illness|ಅನಾರೋಗ್ಯ ತಿಳಿಸಿ|बीमारी दर्ज करें',t4:'Health officer|ಆರೋಗ್ಯ ಅಧಿಕಾರಿ|स्वास्थ्य अधिकारी',
+rh:'Understand your lab report|ನಿಮ್ಮ ಲ್ಯಾಬ್ ವರದಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ|अपनी लैब रिपोर्ट समझें',
+rp:'Type or paste results, one test per line.|ಫಲಿತಾಂಶಗಳನ್ನು ಬರೆಯಿರಿ, ಒಂದು ಸಾಲಿಗೆ ಒಂದು ಪರೀಕ್ಷೆ.|नतीजे लिखें, हर पंक्ति में एक जाँच।',
+sample:'Use sample report|ಮಾದರಿ ವರದಿ ಬಳಸಿ|नमूना रिपोर्ट भरें',sex:'Sex|ಲಿಂಗ|लिंग',f:'Female|ಮಹಿಳೆ|महिला',m:'Male|ಪುರುಷ|पुरुष',
+read:'Read values|ಮೌಲ್ಯಗಳನ್ನು ಓದಿ|मान पढ़ें',
+check:'Check these match your paper report.|ಇವು ನಿಮ್ಮ ವರದಿಯಂತೆಯೇ ಇವೆಯೇ ಪರಿಶೀಲಿಸಿ.|जाँचें कि ये आपकी रिपोर्ट से मिलते हैं।',
+explain:'Explain my results|ಫಲಿತಾಂಶ ವಿವರಿಸಿ|नतीजे समझाएँ',speak:'Read aloud|ಗಟ್ಟಿಯಾಗಿ ಓದಿ|पढ़कर सुनाएँ',
+none:'No values found. Write them like: HbA1c 7.1|ಮೌಲ್ಯಗಳು ಸಿಗಲಿಲ್ಲ. ಹೀಗೆ ಬರೆಯಿರಿ: HbA1c 7.1|कोई मान नहीं मिला। ऐसे लिखें: HbA1c 7.1',
+low:'Low|ಕಡಿಮೆ|कम',ok:'Normal|ಸಾಮಾನ್ಯ|सामान्य',mid:'Borderline|ಗಡಿಯಲ್ಲಿದೆ|सीमा पर',high:'High|ಹೆಚ್ಚು|अधिक',
+do_low:'Show this to a doctor soon.|ಶೀಘ್ರದಲ್ಲಿ ವೈದ್ಯರಿಗೆ ತೋರಿಸಿ.|इसे जल्द डॉक्टर को दिखाएँ।',
+do_high:'Show this to a doctor soon.|ಶೀಘ್ರದಲ್ಲಿ ವೈದ್ಯರಿಗೆ ತೋರಿಸಿ.|इसे जल्द डॉक्टर को दिखाएँ।',
+do_now:'Urgent: see a doctor or go to hospital today.|ತುರ್ತು: ಇಂದೇ ವೈದ್ಯರನ್ನು ಕಾಣಿ ಅಥವಾ ಆಸ್ಪತ್ರೆಗೆ ಹೋಗಿ.|ज़रूरी: आज ही डॉक्टर को दिखाएँ या अस्पताल जाएँ।',
+do_ok:'This is in the usual range.|ಇದು ಸಾಮಾನ್ಯ ಮಿತಿಯಲ್ಲಿದೆ.|यह सामान्य सीमा में है।',
+do_mid:'Visit your health centre and test again.|ಆರೋಗ್ಯ ಕೇಂದ್ರಕ್ಕೆ ಹೋಗಿ ಮತ್ತೆ ಪರೀಕ್ಷಿಸಿ.|स्वास्थ्य केंद्र जाकर दोबारा जाँच कराएँ।',
+w_FBS:'Fasting sugar: blood sugar before eating.|ಊಟಕ್ಕೆ ಮುನ್ನ ರಕ್ತದ ಸಕ್ಕರೆ.|खाने से पहले खून में शक्कर।',
+w_PPBS:'Blood sugar 2 hours after a meal.|ಊಟದ 2 ಗಂಟೆ ನಂತರದ ರಕ್ತದ ಸಕ್ಕರೆ.|खाने के 2 घंटे बाद खून में शक्कर।',
+w_HbA1c:'Average blood sugar over about 3 months.|ಸುಮಾರು 3 ತಿಂಗಳ ಸರಾಸರಿ ರಕ್ತದ ಸಕ್ಕರೆ.|लगभग 3 महीनों की औसत शक्कर।',
+w_Hb:'Carries oxygen. A low value can mean anaemia.|ಆಮ್ಲಜನಕ ಸಾಗಿಸುತ್ತದೆ. ಕಡಿಮೆಯಿದ್ದರೆ ರಕ್ತಹೀನತೆ ಇರಬಹುದು.|ऑक्सीजन ले जाता है। कम होने पर खून की कमी हो सकती है।',
+w_Platelets:'Cells that help blood clot.|ರಕ್ತ ಹೆಪ್ಪುಗಟ್ಟಲು ಸಹಾಯ ಮಾಡುವ ಕಣಗಳು.|खून जमने में मदद करने वाली कोशिकाएँ।',
+w_WBC:'Cells that fight infection.|ಸೋಂಕಿನ ವಿರುದ್ಧ ಹೋರಾಡುವ ಕಣಗಳು.|संक्रमण से लड़ने वाली कोशिकाएँ।',
+disc:'Screening support, not a diagnosis. Ranges are for non-pregnant adults and differ between labs. Emergency: call 108.|ಇದು ರೋಗನಿರ್ಣಯವಲ್ಲ. ಮಿತಿಗಳು ವಯಸ್ಕರಿಗೆ ಮಾತ್ರ (ಗರ್ಭಿಣಿಯರಿಗಲ್ಲ). ಮಿತಿಗಳು ಲ್ಯಾಬ್‌ನಿಂದ ಲ್ಯಾಬ್‌ಗೆ ಬದಲಾಗುತ್ತವೆ. ತುರ್ತು: 108 ಗೆ ಕರೆ ಮಾಡಿ.|यह निदान नहीं है। सीमाएँ वयस्कों के लिए हैं (गर्भावस्था के लिए नहीं)। सीमाएँ लैब के अनुसार बदलती हैं। आपातकाल: 108 पर कॉल करें।',
+kh:'Check your diabetes risk|ನಿಮ್ಮ ಮಧುಮೇಹ ಅಪಾಯ ತಿಳಿಯಿರಿ|अपना मधुमेह जोखिम जानें',
+age:'Age|ವಯಸ್ಸು|उम्र',waist:'Waist (cm)|ಸೊಂಟದ ಸುತ್ತಳತೆ (ಸೆಂ.ಮೀ)|कमर (सेमी)',act:'Activity|ದೈಹಿಕ ಚಟುವಟಿಕೆ|शारीरिक गतिविधि',
+a0:'Exercise and hard work|ವ್ಯಾಯಾಮ ಮತ್ತು ಶ್ರಮದ ಕೆಲಸ|व्यायाम और मेहनत का काम',a20:'Exercise or hard work|ವ್ಯಾಯಾಮ ಅಥವಾ ಶ್ರಮದ ಕೆಲಸ|व्यायाम या मेहनत का काम',a30:'Mostly sitting|ಹೆಚ್ಚಾಗಿ ಕುಳಿತಿರುವುದು|ज़्यादातर बैठे रहना',
+fam:'Parents with diabetes|ಮಧುಮೇಹವಿರುವ ಪೋಷಕರು|मधुमेह वाले माता-पिता',p0:'None|ಯಾರೂ ಇಲ್ಲ|कोई नहीं',p1:'One|ಒಬ್ಬರು|एक',p2:'Both|ಇಬ್ಬರೂ|दोनों',
+calc:'Check my risk|ಅಪಾಯ ಪರಿಶೀಲಿಸಿ|जोखिम जाँचें',
+r_ok:'Low risk. Stay active and check again next year.|ಕಡಿಮೆ ಅಪಾಯ. ಚಟುವಟಿಕೆಯಿಂದಿರಿ, ಮುಂದಿನ ವರ್ಷ ಮತ್ತೆ ಪರೀಕ್ಷಿಸಿ.|कम जोखिम। सक्रिय रहें और अगले साल फिर जाँचें।',
+r_mid:'Moderate risk. Walk daily and get a blood sugar test.|ಮಧ್ಯಮ ಅಪಾಯ. ದಿನವೂ ನಡೆಯಿರಿ, ಸಕ್ಕರೆ ಪರೀಕ್ಷೆ ಮಾಡಿಸಿ.|मध्यम जोखिम। रोज़ टहलें और शुगर जाँच कराएँ।',
+r_high:'High risk. Get a blood sugar test at your health centre soon.|ಹೆಚ್ಚಿನ ಅಪಾಯ. ಶೀಘ್ರದಲ್ಲಿ ಆರೋಗ್ಯ ಕೇಂದ್ರದಲ್ಲಿ ಸಕ್ಕರೆ ಪರೀಕ್ಷೆ ಮಾಡಿಸಿ.|अधिक जोखिम। जल्द स्वास्थ्य केंद्र पर शुगर जाँच कराएँ।',
+idrs:'Indian Diabetes Risk Score (MDRF), for adults.|ಭಾರತೀಯ ಮಧುಮೇಹ ಅಪಾಯ ಅಂಕ (MDRF), ವಯಸ್ಕರಿಗೆ.|इंडियन डायबिटीज़ रिस्क स्कोर (MDRF), वयस्कों के लिए।',
+ch:'Report illness in your area|ನಿಮ್ಮ ಪ್ರದೇಶದ ಅನಾರೋಗ್ಯ ತಿಳಿಸಿ|अपने इलाके की बीमारी दर्ज करें',cp:'No names are collected.|ಹೆಸರುಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.|कोई नाम नहीं लिया जाता।',
+ward:'Ward|ವಾರ್ಡ್|वार्ड',people:'People ill|ಅನಾರೋಗ್ಯ ಪೀಡಿತರು|बीमार लोग',water:'Drinking water|ಕುಡಿಯುವ ನೀರು|पीने का पानी',
+bore:'Borewell|ಕೊಳವೆ ಬಾವಿ|बोरवेल',tap:'Tap|ನಲ್ಲಿ|नल',tank:'Tank|ಟ್ಯಾಂಕ್|टंकी',river:'River or lake|ನದಿ ಅಥವಾ ಕೆರೆ|नदी या तालाब',
+sd:'Loose motions|ಭೇದಿ|दस्त',sv:'Vomiting|ವಾಂತಿ|उल्टी',sf:'Fever|ಜ್ವರ|बुखार',sj:'Yellow eyes or skin|ಕಣ್ಣು ಅಥವಾ ಚರ್ಮ ಹಳದಿ|आँख या त्वचा पीली',
+danger:'Blood in stool, cannot drink, or very drowsy|ಮಲದಲ್ಲಿ ರಕ್ತ, ಕುಡಿಯಲಾಗದು, ಅಥವಾ ತೀವ್ರ ಮಂಪರು|मल में खून, पी न पाना, या बहुत सुस्ती',
+consent:'I agree to share this without names|ಹೆಸರಿಲ್ಲದೆ ಹಂಚಲು ಒಪ್ಪುತ್ತೇನೆ|मैं बिना नाम साझा करने को सहमत हूँ',send:'Send report|ವರದಿ ಕಳುಹಿಸಿ|रिपोर्ट भेजें',
+need:'Choose a symptom, enter the number ill and tick agree.|ಲಕ್ಷಣ ಆರಿಸಿ, ರೋಗಿಗಳ ಸಂಖ್ಯೆ ಬರೆದು ಒಪ್ಪಿಗೆ ನೀಡಿ.|लक्षण चुनें, बीमारों की संख्या लिखें और सहमति दें।',
+sent:'Report saved on this device.|ವರದಿ ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿದಿದೆ.|रिपोर्ट इस डिवाइस पर सहेजी गई।',
+ors:'Take ORS and boiled water.|ORS ಮತ್ತು ಕುದಿಸಿದ ನೀರು ಕುಡಿಯಿರಿ.|ORS और उबला पानी पिएँ।',
+urgent:'Danger signs: call 108 or go to hospital now.|ಅಪಾಯದ ಲಕ್ಷಣ: ಈಗಲೇ 108 ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಆಸ್ಪತ್ರೆಗೆ ಹೋಗಿ.|खतरे के लक्षण: अभी 108 पर कॉल करें या अस्पताल जाएँ।',
+dp:'Last 7 days, sample data included. 3–4 ill in a ward: watch. 5 or more: alert. These are trial thresholds, and an officer must verify.|ಕಳೆದ 7 ದಿನ, ಮಾದರಿ ಡೇಟಾ ಸೇರಿದೆ. ವಾರ್ಡ್‌ನಲ್ಲಿ 3–4 ರೋಗಿಗಳು: ಗಮನಿಸಿ. 5 ಅಥವಾ ಹೆಚ್ಚು: ಎಚ್ಚರಿಕೆ. ಇವು ಪ್ರಾಯೋಗಿಕ ಮಿತಿಗಳು; ಅಧಿಕಾರಿ ದೃಢೀಕರಿಸಬೇಕು.|पिछले 7 दिन, नमूना डेटा सहित। वार्ड में 3–4 बीमार: निगरानी। 5 या अधिक: चेतावनी। ये परीक्षण सीमाएँ हैं; अधिकारी की पुष्टि ज़रूरी है।',
+alert:'Alert|ಎಚ್ಚರಿಕೆ|चेतावनी',watch:'Watch|ಗಮನಿಸಿ|निगरानी',
+verify:'Verify|ದೃಢೀಕರಿಸಿ|पुष्टि करें',dismiss:'Dismiss|ತಿರಸ್ಕರಿಸಿ|खारिज करें',
+verified:'Verified. Inform the PHC.|ದೃಢೀಕರಿಸಲಾಗಿದೆ. PHC ಗೆ ತಿಳಿಸಿ.|पुष्टि हुई। PHC को सूचित करें।',dismissed:'Dismissed.|ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.|खारिज किया गया।',
+trend:'People reported ill, last 14 days|ಕಳೆದ 14 ದಿನಗಳ ರೋಗಿಗಳು|पिछले 14 दिनों के बीमार लोग',reset:'Reset sample data|ಮಾದರಿ ಡೇಟಾ ಮರುಹೊಂದಿಸಿ|नमूना डेटा रीसेट करें'};
+const TESTS=[['FBS','fbs|fasting.*(sugar|glucose)|(sugar|glucose).*fasting','mg/dL',40,200,70,100,126],['PPBS','ppbs|post.?prandial|post.*(sugar|glucose)|(sugar|glucose).*post','mg/dL',40,300,70,140,200],['HbA1c','a1c|\\bglyc','%',4,10,0,5.7,6.5],['Hb','ha?emoglobin|\\bhb\\b','g/dL',6,20,12,15.6,15.6],['Platelets','platelet','/µL',0,600000,150000,450001,450001],['WBC','wbc|tlc|white','/µL',0,20000,4000,11001,11001]];
+const COL={low:'warn',ok:'ok',mid:'warn',high:'bad'};
+const CRIT={FBS:[54,300],PPBS:[54,400],Hb:[8],Platelets:[50000],WBC:[2000,30000]};
+const $=id=>document.getElementById(id), all=s=>document.querySelectorAll(s), t=k=>T[k].split('|')[L];
+let L=0,found=[],shown=false,scored=false,msg=[],D;
+const seed=()=>({v:{},r:[[1,1,1],[2,2,2],[2,2,4],[3,1,5],[1,1,9],[4,2,11],[3,1,12]].map(([w,n,d])=>({w,n,t:Date.now()-d*864e5}))});
+try{D=JSON.parse(localStorage.getItem('gs'))}catch{}
+if(!D?.r)D=seed();
+const save=()=>{try{localStorage.setItem('gs',JSON.stringify(D))}catch{}};
+function read(){
+ found=[];shown=false;
+ for(let line of $('txt').value.split('\n')){
+  line=line.replace(/\([^)]*(\d\s*[-–]\s*\d|[<>≤≥])[^)]*\)|\d\s*-?\s*(hrs?|hours?)\b/gi,'').replace(/,/g,'');
+  if(/\b(mean|mchc?|mpv|pdw|urine|ratio)\b|width|volume/i.test(line))continue;
+  for(let i=0;i<TESTS.length;i++){
+   const hit=line.match(new RegExp(TESTS[i][1],'i'));if(!hit)continue;
+   const num=line.slice(hit.index+hit[0].length).replace(/a1c/gi,'').match(/\d+(\.\d+)?/);
+   if(num){let v=+num[0];if(i==4)v=v<20?v*1e5:v<2000?v*1000:v;if(i==5&&v<100)v*=1000;found.push({i,v})}
+   break;
+  }
+ }
+ drawConfirm(true);
+}
+function drawConfirm(asked){
+ $('out').innerHTML='';
+ if(!found.length){$('confirm').innerHTML=asked?`<p role="alert">${t('none')}</p>`:'';return}
+ $('confirm').innerHTML=`<div class="slip"><p><b>${t('check')}</b></p><div class="row">${found.map((f,k)=>`<label>${TESTS[f.i][0]} (${TESTS[f.i][2]})<br><input type="number" step="any" value="${f.v}" data-k="${k}"></label>`).join('')}</div><button class="go" onclick="shown=true;explain()">${t('explain')}</button></div>`;
+ all('[data-k]').forEach(x=>x.oninput=()=>{found[x.dataset.k].v=+x.value;if(shown)explain()});
+}
+function explain(){
+ const male=$('sex').value=='M';
+ $('out').innerHTML='<div class="slip" id="slip">'+found.filter(f=>f.v>0).map(f=>{
+  let [name,,unit,a,b,lo,mid,hi]=TESTS[f.i];const v=f.v;
+  if(name=='Hb'&&male){lo=13;mid=hi=17.1}
+  const s=v<lo?'low':v<mid?'ok':v<hi?'mid':'high';const [cl,ch=1e9]=CRIT[name]||[0];
+  const p=x=>Math.max(0,Math.min(100,(x-a)/(b-a)*100));
+  return `<div class="res" style="--c:var(--${COL[s]})"><b class="s">${t(s)}</b><b>${name}: ${v} ${unit}</b><br>${t('w_'+name)}<div class="ruler" style="background:linear-gradient(90deg,var(--warn) ${p(lo)}%,var(--ok) 0 ${p(mid)}%,var(--warn) 0 ${p(hi)}%,var(--bad) 0)"><i style="left:${p(v)}%"></i></div>${v<cl||v>=ch?`<b class="urgent">${t('do_now')}</b>`:t('do_'+s)}</div>`;
+ }).join('')+`</div><button onclick="speak()">${t('speak')}</button>`;
+}
+function speak(){
+ if(!window.speechSynthesis)return;speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance($('slip').innerText);u.lang=['en-IN','kn-IN','hi-IN'][L];speechSynthesis.speak(u);
+}
+function score(){
+ const w=+$('waist').value,c=$('sex2').value=='M'?90:80;
+ if(!(w>0)){$('score').innerHTML='';$('waist').focus();return}
+ const s=+$('age').value+(w<c?0:w<c+10?10:20)+ +$('act').value+ +$('fam').value;
+ const b=s>=60?'high':s>=30?'mid':'ok';
+ $('score').innerHTML=`<div class="slip" style="--c:var(--${COL[b]})"><h2 style="color:var(--c)">${s} / 100</h2><div class="ruler" style="background:linear-gradient(90deg,var(--ok) 30%,var(--warn) 0 60%,var(--bad) 0)"><i style="left:${s}%"></i></div><p><b>${t('r_'+b)}</b></p><small>${t('idrs')}</small></div>`;
+}
+const drawMsg=()=>$('msg').innerHTML=msg.map(k=>`<p class="${k=='urgent'?'urgent':''}">${t(k)}</p>`).join('');
+const age=r=>Math.floor((Date.now()-r.t)/864e5);
+const sum=rs=>rs.reduce((a,r)=>a+r.n,0);
+function review(w,n,state){D.v[w]=[state,n];save();drawDash()}
+function drawDash(){
+ $('sig').innerHTML=[1,2,3,4].map(w=>{
+  const n=sum(D.r.filter(r=>r.w==w&&age(r)<7)),lv=n>=5?'alert':n>=3?'watch':'ok';
+  const done=D.v[w]&&D.v[w][1]==n&&D.v[w][0];
+  return `<div class="res" style="--c:var(--${n>=5?'bad':n>=3?'warn':'ok'})"><b class="s">${t(lv)}</b><b>${t('ward')} ${w}</b><br>${t('people')}: ${n}${n>=3?`<br>${done?t(done):`<button class="go" onclick="review(${w},${n},'verified')">${t('verify')}</button> <button onclick="review(${w},${n},'dismissed')">${t('dismiss')}</button>`}`:''}</div>`;
+ }).join('');
+ const days=Array.from({length:14},(_,i)=>sum(D.r.filter(r=>age(r)==13-i))),max=Math.max(1,...days);
+ $('chart').innerHTML=days.map((v,i)=>{const h=v/max*90,x=i*30+4;return `<rect x="${x}" y="${110-h}" width="22" height="${h}" fill="var(--teal)"/><text x="${x+11}" y="${105-h}" text-anchor="middle" font-size="11" fill="var(--ink)">${v||''}</text><text x="${x+11}" y="126" text-anchor="middle" font-size="10" fill="var(--mut)">${new Date(Date.now()-(13-i)*864e5).getDate()}</text>`}).join('');
+}
+function apply(){
+ document.documentElement.lang=['en','kn','hi'][L];
+ all('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ all('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));
+ const w=$('ward').value||'2';
+ $('ward').innerHTML=[1,2,3,4].map(i=>`<option value="${i}">${t('ward')} ${i}</option>`).join('');$('ward').value=w;
+ drawConfirm();if(shown)explain();if(scored)score();drawMsg();drawDash();
+}
+all('[data-l]').forEach(b=>b.onclick=()=>{L=+b.dataset.l;apply()});
+all('[data-tab]').forEach(b=>b.onclick=()=>{all('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x==b));all('section').forEach(s=>s.classList.toggle('on',s.id==b.dataset.tab))});
+$('sample').onclick=()=>{$('txt').value='Fasting blood sugar (FBS): 145 mg/dL\nPPBS: 212 mg/dL\nHbA1c: 7.1 %\nHemoglobin: 10.8 g/dL\nPlatelet count: 2.4 lakh\nWBC: 8,500';found=[];shown=false;drawConfirm()};
+$('read').onclick=read;
+$('sex').onchange=()=>{if(shown)explain()};
+$('calc').onclick=()=>{scored=true;score()};
+$('danger').onchange=e=>{msg=e.target.checked?['urgent']:[];drawMsg()};
+$('send').onclick=()=>{
+ const sym=[...all('.sym:checked')].map(x=>x.value),n=Math.floor(+$('n').value),bad=$('danger').checked;
+ if(!sym.length||!$('consent').checked||!(n>0))msg=bad?['urgent','need']:['need'];
+ else{
+  D.r.push({w:+$('ward').value,n,s:sym,q:$('water').value,t:Date.now()});save();
+  msg=['sent',...(sym.includes('d')?['ors']:[]),...(bad?['urgent']:[])];
+  all('input[type=checkbox]').forEach(x=>x.checked=false);$('n').value=1;
+ }
+ drawMsg();drawDash();
+};
+$('reset').onclick=()=>{D=seed();save();drawDash()};
+apply();
+</script></body></html>
